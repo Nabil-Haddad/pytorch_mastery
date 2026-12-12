@@ -1,6 +1,9 @@
 import torch
+import pandas as pd
 import torch.nn as nn
+import matplotlib.pyplot as plt
 import torch.nn.functional as F
+from sklearn.model_selection import train_test_split
 
 # create a model class that inherites the nn.Module
 
@@ -33,6 +36,47 @@ if __name__ == "__main__":
 
     # pick a manual seed for randominazation
     torch.manual_seed(41)
+
+    pd.set_option('future.no_silent_downcasting', True)
+
+    # create a url for the data 
+    url = 'https://gist.githubusercontent.com/curran/a08a1080b88344b0c8a7/raw/0e7a9b0a5d22642a06d3d5b9bcbad9890c8ee534/iris.csv'
+    df = pd.read_csv(url)
+
+    # show the data 
+    print(df.head())
+    print(df.info())
+    print(df['species'].unique())
+
+    # preprocessing
+    df['species'] = df['species'].replace('setosa', 0.0)
+    df['species'] = df['species'].replace('versicolor', 1.0)
+    df['species'] = df['species'].replace('virginica', 2.0)
+
+
+    # Seperate train set and test set 
+    X = df.drop("species" , axis= 1)
+    y = df["species"]
+
+    # Since our model accepts only tensor, first we need to transform those objects into a numpy arrays
+    X = X.values
+    y = y.values
+
+    print(X)
+    print(y)
+
+    # Train test split
+    X_train, X_test , y_train, y_test = train_test_split(X, y, test_size= 0.2, random_state= 41)
+
+    # converst the data into tensors
+    X_train = torch.FloatTensor(X_train)
+    X_test = torch.FloatTensor(X_test)
+    y_train = torch.LongTensor(y_train)
+    y_test = torch.LongTensor(y_test)
+
+    """
+    In PyTorch, a Long tensor (torch.int64 / torch.long) stores 64-bit whole numbers, while a Float tensor (torch.float32 / torch.float) stores 32-bit decimal numbers
+    """
 
     # crate an instance of the model
     model = Model(4,6,8,3)
