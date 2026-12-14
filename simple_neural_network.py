@@ -101,9 +101,9 @@ if __name__ == "__main__":
             print(f"epoch {i} and loss {loss}")
 
         # backprobagation
-        optimizer.zero_grad()
-        loss.backward()
-        optimizer.step()
+        optimizer.zero_grad()  # clear the old gradients
+        loss.backward()        # compute new gradients (who is to blame)
+        optimizer.step()       # update the weights using the gradients
 
     #graph it out
     plt.plot(range(epochs), losses)
