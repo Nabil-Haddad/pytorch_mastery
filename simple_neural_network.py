@@ -112,4 +112,24 @@ if __name__ == "__main__":
     plt.show()
 
 
+    # Evaluate the model on the test dataset
+    with torch.no_grad():    # Basicaly turn off backprobagation 
+        y_eval = model.forward(X_test) # Get the prediction
+        loss = criterion(y_eval, y_test) # Calculate the loss
+        print(loss)
+
+
+    correct = 0
+    with torch.no_grad():
+        for i, data in enumerate(X_test):
+            y_eval = model.forward(data)
+
+            print(f"{i + 1}. {str(y_eval)}")
+
+            # correct or not
+            if y_eval.argmax().item() == y_test[i]:
+                correct += 1
+
+    print(f"we got {correct} correct out of {len(X_test)}")
+
     
