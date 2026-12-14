@@ -37,6 +37,9 @@ if __name__ == "__main__":
     # pick a manual seed for randominazation
     torch.manual_seed(41)
 
+    # crate an instance of the model
+    model = Model(4,6,8,3)
+
     pd.set_option('future.no_silent_downcasting', True)
 
     # create a url for the data 
@@ -49,9 +52,7 @@ if __name__ == "__main__":
     print(df['species'].unique())
 
     # preprocessing
-    df['species'] = df['species'].replace('setosa', 0.0)
-    df['species'] = df['species'].replace('versicolor', 1.0)
-    df['species'] = df['species'].replace('virginica', 2.0)
+    df['species'] = df['species'].map({'setosa': 0, 'versicolor': 1, 'virginica': 2})
 
 
     # Seperate train set and test set 
@@ -78,5 +79,37 @@ if __name__ == "__main__":
     In PyTorch, a Long tensor (torch.int64 / torch.long) stores 64-bit whole numbers, while a Float tensor (torch.float32 / torch.float) stores 32-bit decimal numbers
     """
 
-    # crate an instance of the model
-    model = Model(4,6,8,3)
+
+    # Set the loss function
+    criterion = nn.CrossEntropyLoss()
+    # Choose an optimazor, learning rate
+    optimizer = torch.optim.Adam(model.parameters(), lr = 0.01)
+
+
+    # train our data 
+    epochs = 100
+    losses = []
+    for i in range(epochs):
+        # foarward pass and get a prediction
+        y_pred = model.forward(X_train)
+        # messure the loss
+        loss = criterion(y_pred, y_train)
+        # save the losses
+        losses.append(loss.detach().numpy())
+
+        if i % 10 == 0:
+            print(f"epoch {i} and loss {loss}")
+
+        # backprobagation
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+
+    #graph it out
+    plt.plot(range(epochs), losses)
+    plt.xlabel('loss/error')
+    plt.ylabel('Epoch')
+    plt.show()
+
+
+    
